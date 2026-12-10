@@ -1,4 +1,6 @@
--- Run this in your Supabase SQL editor (Dashboard → SQL Editor)
+-- Run this in your Supabase SQL editor (Dashboard → SQL Editor).
+-- It creates every table the app uses, then installs triggers, functions,
+-- row-level security policies and storage policies. It is safe to run again.
 
 -- Profiles table (extends Supabase auth.users)
 create table if not exists public.profiles (
@@ -26,6 +28,153 @@ create table if not exists public.follow_requests (
 
 alter table public.follow_requests enable row level security;
 grant select, insert, delete on public.follow_requests to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Core application tables
+-- These match the columns the app reads and writes. They use "if not exists",
+-- so running this file on a project where the tables already exist leaves
+-- those tables as they are and only adds anything that is missing.
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  content text,
+  image_url text,
+  video_url text,
+  created_at timestamp with time zone not null default now()
+);
+
+create table if not exists public.likes (
+  post_id uuid not null references public.posts(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamp with time zone not null default now(),
+  primary key (post_id, user_id)
+);
+
+create table if not exists public.comments (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references public.posts(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  content text not null check (length(trim(content)) > 0),
+  created_at timestamp with time zone not null default now()
+);
+
+create table if not exists public.follows (
+  follower_id uuid not null references auth.users(id) on delete cascade,
+  following_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamp with time zone not null default now(),
+  primary key (follower_id, following_id),
+  check (follower_id <> following_id)
+);
+
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  receiver_id uuid not null references auth.users(id) on delete cascade,
+  content text not null default '',
+  image_url text,
+  video_url text,
+  audio_url text,
+  read boolean not null default false,
+  created_at timestamp with time zone not null default now(),
+  check (sender_id <> receiver_id)
+);
+
+create table if not exists public.groups (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (length(trim(name)) > 0),
+  description text,
+  image_url text,
+  created_by uuid not null references auth.users(id) on delete cascade,
+  privacy text not null default 'public' check (privacy in ('public', 'private')),
+  created_at timestamp with time zone not null default now()
+);
+
+-- group_members and group_requests are keyed by (group_id, user_id) so the
+-- app's upsert calls merge into the existing row; "id" is kept for deletes by id.
+create table if not exists public.group_members (
+  id uuid not null unique default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null default 'member' check (role in ('admin', 'member')),
+  created_at timestamp with time zone not null default now(),
+  primary key (group_id, user_id)
+);
+
+create table if not exists public.group_requests (
+  id uuid not null unique default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending', 'accepted', 'rejected')),
+  created_at timestamp with time zone not null default now(),
+  primary key (group_id, user_id)
+);
+
+create table if not exists public.group_messages (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  content text not null default '',
+  image_url text,
+  video_url text,
+  audio_url text,
+  created_at timestamp with time zone not null default now()
+);
+
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  actor_id uuid not null references auth.users(id) on delete cascade,
+  type text not null check (type in (
+    'like', 'comment', 'follow', 'message', 'group_message', 'group_join',
+    'group_request', 'group_accepted', 'group_added', 'group_removed',
+    'audio_call', 'video_call'
+  )),
+  post_id uuid references public.posts(id) on delete cascade,
+  group_id uuid references public.groups(id) on delete cascade,
+  call_room text,
+  read boolean not null default false,
+  created_at timestamp with time zone not null default now()
+);
+
+create table if not exists public.stories (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  image_url text,
+  video_url text,
+  expires_at timestamp with time zone not null default (now() + interval '24 hours'),
+  created_at timestamp with time zone not null default now(),
+  check (image_url is not null or video_url is not null)
+);
+
+-- Keyed by (story_id, viewer_id) so the app's upsert records one view per person.
+create table if not exists public.story_views (
+  story_id uuid not null references public.stories(id) on delete cascade,
+  viewer_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamp with time zone not null default now(),
+  primary key (story_id, viewer_id)
+);
+
+-- Indexes for the filters and sort orders the app uses.
+create index if not exists posts_created_at_idx on public.posts (created_at desc);
+create index if not exists posts_user_id_created_at_idx on public.posts (user_id, created_at desc);
+create index if not exists likes_user_id_idx on public.likes (user_id);
+create index if not exists comments_post_id_created_at_idx on public.comments (post_id, created_at);
+create index if not exists comments_user_id_idx on public.comments (user_id);
+create index if not exists follows_following_id_idx on public.follows (following_id);
+create index if not exists messages_sender_receiver_created_at_idx on public.messages (sender_id, receiver_id, created_at);
+create index if not exists messages_receiver_read_idx on public.messages (receiver_id, read);
+create index if not exists groups_created_by_idx on public.groups (created_by);
+create index if not exists group_members_user_id_idx on public.group_members (user_id);
+create index if not exists group_requests_user_id_idx on public.group_requests (user_id);
+create index if not exists group_messages_group_id_created_at_idx on public.group_messages (group_id, created_at);
+create index if not exists notifications_user_id_read_created_at_idx on public.notifications (user_id, read, created_at desc);
+create index if not exists notifications_actor_id_idx on public.notifications (actor_id);
+create index if not exists stories_user_id_expires_at_idx on public.stories (user_id, expires_at);
+create index if not exists stories_expires_at_idx on public.stories (expires_at);
+create index if not exists story_views_viewer_id_idx on public.story_views (viewer_id);
+create index if not exists follow_requests_following_id_idx on public.follow_requests (following_id);
 
 do $$
 begin
@@ -520,6 +669,10 @@ create policy "Users create notifications for real actions" on public.notificati
       or (type = 'group_removed' and notifications.group_id is not null and
         public.is_group_admin(notifications.group_id, auth.uid()) and
         exists (select 1 from public.profiles p where p.id = notifications.user_id))
+      or (type in ('audio_call', 'video_call') and notifications.group_id is not null and
+        notifications.call_room = 'group-' || notifications.group_id::text and
+        public.is_group_member(notifications.group_id, auth.uid()) and
+        public.is_group_member(notifications.group_id, notifications.user_id))
     )
   );
 revoke update on public.notifications from anon, authenticated;

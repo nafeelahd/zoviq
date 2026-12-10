@@ -102,8 +102,8 @@ npm install
 ### 2. Create a Supabase project
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. Create the database tables listed under [Database](#database).
-3. Go to **Storage** and create a **public** bucket named `posts` for legacy media and message attachments. Run the setup SQL after creating all application tables; it also creates the private `private-posts` bucket for new post and story media. Objects already stored in the public bucket remain readable by anyone with their URL.
+2. Go to **Storage** and create a **public** bucket named `posts` for legacy media and message attachments.
+3. Open **SQL Editor**, paste the contents of `supabase-setup.sql` and run it. It creates every table listed under [Database](#database), the signup trigger, the row-level and storage policies, and the private `private-posts` bucket for new post and story media. Objects already stored in the public bucket remain readable by anyone with their URL.
 4. Go to **Authentication > Providers > Email** and keep email confirmation enabled in production. Configure custom SMTP so confirmation and password-reset emails are delivered.
 
 ### 3. Create a Daily.co account
@@ -127,7 +127,7 @@ SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 
 Generate the VAPID pair with `npx web-push generate-vapid-keys`. Keep `DAILY_API_KEY`, `VAPID_PRIVATE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` server-only; never use the `NEXT_PUBLIC_` prefix for them. The service-role key is available in your Supabase project's API settings and is used by the server for privileged operations. Never commit `.env.local`; it is already listed in `.gitignore`. If `NEXT_PUBLIC_DAILY_API_KEY` was ever configured, rotate that key because it may have been exposed in browser bundles, remove it from all environments, and use only `DAILY_API_KEY`.
 
-Push notifications require HTTPS (localhost is allowed for development), VAPID keys, and the Supabase service-role key. After setting the variables, restart or redeploy the app, sign in, and select **Settings → Turn on push notifications**. Run `supabase-setup.sql` after creating all application tables. It creates server-managed push-subscription and message-visibility tables, adds attachment columns, and installs the app's row-level and storage policies.
+Push notifications require HTTPS (localhost is allowed for development), VAPID keys, and the Supabase service-role key. After setting the variables, restart or redeploy the app, sign in, and select **Settings → Turn on push notifications**. Run `supabase-setup.sql` if you have not already. It creates all application tables, including the server-managed push-subscription and message-visibility tables, and installs the app's row-level and storage policies.
 
 ### 5. Run it
 
@@ -136,6 +136,16 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+### 6. Checks
+
+```bash
+npm run typecheck   # TypeScript
+npm run lint        # ESLint (next/core-web-vitals)
+npm test            # Vitest unit tests in tests/
+```
+
+The same three checks run on every push to `main` and on pull requests through GitHub Actions (`.github/workflows/ci.yml`).
 
 ---
 
@@ -163,7 +173,7 @@ Tables used by the app:
 | `group_requests` | `group_id`, `user_id`, `status` |
 | `group_messages` | `group_id`, `user_id`, `content`, `image_url`, `video_url`, `audio_url` |
 
-`supabase-setup.sql` creates the `profiles` and `follow_requests` tables, signup trigger, private `private-posts` storage bucket, and row-level/storage policies. It replaces existing policies on app-owned tables, so back up and review custom policies before running it. Run the script only after all other application tables exist. New post and story media use the private bucket and are signed for approved viewers. Existing post/story URLs and message attachments in the public `posts` bucket remain publicly retrievable by URL; migrate old media separately if it must be private.
+`supabase-setup.sql` creates all of these tables with their keys, foreign keys and indexes, plus the signup trigger, the private `private-posts` storage bucket, and row-level/storage policies. Tables that already exist are left as they are, so the script is safe to run again on an existing project. It replaces existing policies on app-owned tables, so back up and review custom policies before running it. New post and story media use the private bucket and are signed for approved viewers. Existing post/story URLs and message attachments in the public `posts` bucket remain publicly retrievable by URL; migrate old media separately if it must be private.
 
 ---
 
@@ -221,7 +231,7 @@ public/
 4. Deploy.
 5. In Supabase, go to **Authentication > URL Configuration**. Set the **Site URL** to your Vercel URL and add `https://your-app.vercel.app/auth/callback` and `https://your-app.vercel.app/auth/reset-password` to the **Redirect URLs**.
 
-Vercel runs a strict TypeScript build, so run `npm run build` locally first to catch type errors before you push.
+Vercel runs a strict TypeScript build and ESLint, so run `npm run build` (or `npm run typecheck && npm run lint`) locally first to catch errors before you push.
 
 ---
 

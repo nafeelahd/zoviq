@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import AuthShell from '@/components/auth/AuthShell'
 import AuthNotice from '@/components/auth/AuthNotice'
@@ -10,6 +10,16 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [notice, setNotice] = useState('')
+
+  useEffect(() => {
+    // The email callback lands here with a message or an error to show.
+    const params = new URLSearchParams(window.location.search)
+    const linkError = params.get('error')
+    const linkMessage = params.get('message')
+    if (linkError) setError(linkError)
+    if (linkMessage) setNotice(linkMessage)
+  }, [])
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -75,6 +85,7 @@ export default function LoginPage() {
                 style={{ borderColor: '#E5E7EB', background: '#FAFAFA' }} />
             </div>
 
+            {notice && !error && <AuthNotice type="success">{notice}</AuthNotice>}
             {error && <AuthNotice>{error}</AuthNotice>}
 
             <button type="submit" disabled={loading}

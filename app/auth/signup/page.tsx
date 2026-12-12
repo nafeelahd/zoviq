@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import AuthShell from '@/components/auth/AuthShell'
 import AuthNotice from '@/components/auth/AuthNotice'
+import { authCallbackUrl, authRedirectOrigin, friendlyAuthError } from '@/lib/authRedirect'
 
 export default function SignupPage() {
   const [email, setEmail] = useState('')
@@ -32,10 +33,11 @@ export default function SignupPage() {
     setError('')
     try {
       const supabase = createClient()
+      const origin = authRedirectOrigin(window.location.origin, process.env.NEXT_PUBLIC_SITE_URL)
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { username: normalizedUsername }, emailRedirectTo: `${window.location.origin}/auth/callback` },
+        options: { data: { username: normalizedUsername }, emailRedirectTo: authCallbackUrl(origin, '/feed') },
       })
       if (error) throw error
       if (data.session) {
@@ -45,7 +47,7 @@ export default function SignupPage() {
       setSuccess(true)
     } catch (error) {
       console.error('Could not create account:', error)
-      setError(error instanceof Error ? error.message : 'Could not create account')
+      setError(friendlyAuthError(error instanceof Error ? error.message : 'Could not create account'))
     } finally {
       setLoading(false)
     }
@@ -67,7 +69,7 @@ export default function SignupPage() {
       window.location.href = '/feed'
     } catch (error) {
       console.error('Could not verify signup code:', error)
-      setError(error instanceof Error ? error.message : 'Could not verify the code')
+      setError(friendlyAuthError(error instanceof Error ? error.message : 'Could not verify the code'))
     } finally {
       setLoading(false)
     }
@@ -79,12 +81,17 @@ export default function SignupPage() {
     setNotice('')
     try {
       const supabase = createClient()
-      const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() })
+      const origin = authRedirectOrigin(window.location.origin, process.env.NEXT_PUBLIC_SITE_URL)
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim(),
+        options: { emailRedirectTo: authCallbackUrl(origin, '/feed') },
+      })
       if (error) throw error
       setNotice('A new verification email has been requested. Check your inbox and spam folder.')
     } catch (error) {
       console.error('Could not resend signup code:', error)
-      setError(error instanceof Error ? error.message : 'Could not resend the verification email')
+      setError(friendlyAuthError(error instanceof Error ? error.message : 'Could not resend the verification email'))
     } finally {
       setResending(false)
     }

@@ -104,7 +104,7 @@ npm install
 1. Create a free project at [supabase.com](https://supabase.com).
 2. Go to **Storage** and create a **public** bucket named `posts` for legacy media and message attachments.
 3. Open **SQL Editor**, paste the contents of `supabase-setup.sql` and run it. It creates every table listed under [Database](#database), the signup trigger, the row-level and storage policies, and the private `private-posts` bucket for new post and story media. Objects already stored in the public bucket remain readable by anyone with their URL.
-4. Go to **Authentication > Providers > Email** and keep email confirmation enabled in production. Configure custom SMTP so confirmation and password-reset emails are delivered.
+4. Go to **Authentication > Providers > Email** and keep email confirmation enabled in production. Configure custom SMTP so confirmation and password-reset emails are delivered (see [Auth emails](#auth-emails-sign-up-confirmation-and-password-reset)).
 
 ### 3. Create a Daily.co account
 
@@ -123,6 +123,8 @@ NEXT_PUBLIC_VAPID_PUBLIC_KEY=your_vapid_public_key
 VAPID_PRIVATE_KEY=your_vapid_private_key
 VAPID_SUBJECT=mailto:you@example.com
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+# Optional: the URL auth emails link back to (defaults to the current site)
+NEXT_PUBLIC_SITE_URL=https://your-app.vercel.app
 ```
 
 Generate the VAPID pair with `npx web-push generate-vapid-keys`. Keep `DAILY_API_KEY`, `VAPID_PRIVATE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` server-only; never use the `NEXT_PUBLIC_` prefix for them. The service-role key is available in your Supabase project's API settings and is used by the server for privileged operations. Never commit `.env.local`; it is already listed in `.gitignore`. If `NEXT_PUBLIC_DAILY_API_KEY` was ever configured, rotate that key because it may have been exposed in browser bundles, remove it from all environments, and use only `DAILY_API_KEY`.
@@ -229,7 +231,18 @@ public/
 2. Import the repository at [vercel.com](https://vercel.com).
 3. Add the environment variables from `.env.local` before deploying. Keep `DAILY_API_KEY`, `VAPID_PRIVATE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` server-only.
 4. Deploy.
-5. In Supabase, go to **Authentication > URL Configuration**. Set the **Site URL** to your Vercel URL and add `https://your-app.vercel.app/auth/callback` and `https://your-app.vercel.app/auth/reset-password` to the **Redirect URLs**.
+5. In Supabase, go to **Authentication > URL Configuration**. Set the **Site URL** to your Vercel URL and add `https://your-app.vercel.app/**` to the **Redirect URLs** (plus `http://localhost:3000/**` for local development). Auth emails link to `/auth/callback?next=...`, and Supabase ignores a redirect that isn't on this list, sending people to the Site URL instead.
+6. Optionally set `NEXT_PUBLIC_SITE_URL` to your production URL so emails requested from preview deployments still link to production.
+
+### Auth emails (sign-up confirmation and password reset)
+
+Supabase's built-in email sender only delivers to members of your Supabase organization and only a few emails per hour, so real users get nothing until you add your own SMTP provider.
+
+1. Create an account with an email provider such as [Resend](https://resend.com), Brevo, Postmark or SendGrid, verify a sending domain, and create SMTP credentials.
+2. In Supabase, open **Authentication > Emails > SMTP Settings**, turn on **Enable custom SMTP**, and enter the host, port, username, password and a sender address on the verified domain.
+3. In **Authentication > Rate Limits**, raise **Rate limit for sending emails** (it starts at a few per hour once custom SMTP is on).
+4. Optional, so links also work when opened on another device: in **Authentication > Emails > Templates**, change the link in **Confirm signup** to `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email&next=/feed` and in **Reset Password** to `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=/auth/reset-password`. The default `{{ .ConfirmationURL }}` links work only in the browser the email was requested from.
+5. Check delivery problems in **Logs > Auth**: an `Error sending ... email` entry means the SMTP settings are wrong.
 
 Vercel runs a strict TypeScript build and ESLint, so run `npm run build` (or `npm run typecheck && npm run lint`) locally first to catch errors before you push.
 

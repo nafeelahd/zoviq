@@ -89,6 +89,7 @@ export default function FeedPage() {
       .from('posts')
       .select('*, likes(user_id), comments(id, content, created_at, user_id)')
       .order('created_at', { ascending: false })
+      .limit(50)
 
     if (!data) { setLoading(false); return }
 

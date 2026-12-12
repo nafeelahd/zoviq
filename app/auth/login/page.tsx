@@ -77,7 +77,7 @@ export default function LoginPage() {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-sm font-medium" style={{ color: '#374151' }}>Password</label>
-                <a href="/auth/forgot-password" className="text-xs font-medium hover:underline" style={{ color: '#6366F1' }}>Forgot password?</a>
+                <Link href="/auth/forgot-password" className="text-xs font-medium hover:underline" style={{ color: '#6366F1' }}>Forgot password?</Link>
               </div>
               <input type="password" required value={password} onChange={e => setPassword(e.target.value)}
                 placeholder="Your password"

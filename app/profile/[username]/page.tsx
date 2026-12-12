@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
@@ -192,7 +193,7 @@ export default function PublicProfilePage() {
           <div className="rounded-3xl border p-10 text-center" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
             <p className="text-5xl mb-3">👤</p>
             <h1 className="text-xl font-bold" style={{ color: 'var(--text)' }}>Profile not found</h1>
-            <a href="/people" className="inline-block mt-4 text-sm font-semibold text-indigo-500">Discover people →</a>
+            <Link href="/people" className="inline-block mt-4 text-sm font-semibold text-indigo-500">Discover people →</Link>
           </div>
         ) : (
           <>
@@ -220,7 +221,7 @@ export default function PublicProfilePage() {
                       : { color: 'white', background: 'linear-gradient(135deg, #6366F1, #EC4899)' }}>
                     {busy ? 'Please wait…' : isFollowing ? 'Following' : requestPending ? 'Requested' : profile.is_private ? 'Request to follow' : 'Follow'}
                   </button>}
-                  {isOwner && <a href="/profile" className="sm:ml-auto shrink-0 px-5 py-2.5 rounded-xl text-sm font-semibold border" style={{ color: 'var(--text)', borderColor: 'var(--border)' }}>Edit profile</a>}
+                  {isOwner && <Link href="/profile" className="sm:ml-auto shrink-0 px-5 py-2.5 rounded-xl text-sm font-semibold border" style={{ color: 'var(--text)', borderColor: 'var(--border)' }}>Edit profile</Link>}
                   <button onClick={() => setShareOpen(true)} className="w-10 h-10 rounded-xl border transition hover:-translate-y-0.5" style={{ color: 'var(--text)', borderColor: 'var(--border)' }} aria-label="Share profile">↗</button>
                 </div>
                 <div className="grid grid-cols-3 gap-3">

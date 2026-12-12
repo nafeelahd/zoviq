@@ -19,7 +19,7 @@
   --skeleton-base: rgba(99, 102, 241, 0.07);
   --skeleton-shine: rgba(255, 255, 255, 0.75);
   --bg: #F6F5FF;
-  --card: rgba(255, 255, 255, 0.86);
+  --card: rgba(255, 255, 255, 0.94);
   --surface-solid: #FFFFFF;
   --border: rgba(99, 102, 241, 0.12);
   --text: #14142B;
@@ -39,7 +39,7 @@
 
 .dark {
   --bg: #0B0B14;
-  --card: rgba(26, 26, 46, 0.72);
+  --card: rgba(26, 26, 46, 0.9);
   --surface-solid: #17172A;
   --border: rgba(255, 255, 255, 0.08);
   --text: #F1F0FF;
@@ -60,17 +60,22 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+html { -webkit-tap-highlight-color: transparent; }
 
 body {
   font-family: var(--font-body);
   font-feature-settings: 'ss01', 'cv11';
   color: var(--text);
   background-color: var(--bg);
-  background-image: var(--mesh);
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Soft gradient backdrop on its own fixed layer: no repaint while scrolling
+   (background-attachment: fixed repaints the whole page on every scroll frame). */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: var(--mesh);
 }
 
 ::selection { background: rgba(99, 102, 241, 0.25); }
@@ -86,12 +91,11 @@ div.min-h-screen[style*="var(--bg)"] { background: transparent !important; }
 h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
 h1 { font-weight: 800; }
 
-/* Every card: glass look, soft shadow, smooth transitions */
+/* Every card: soft shadow, smooth transitions. No per-card backdrop blur:
+   blurring dozens of cards made scrolling and entrances stutter. */
 [style*="var(--card)"] {
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
   box-shadow: var(--shadow);
-  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), border-color var(--dur) ease, background-color 0.3s ease;
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), border-color var(--dur) ease;
 }
 @media (hover: hover) {
   .space-y-4 > [style*="var(--card)"]:hover,
@@ -124,12 +128,12 @@ input:focus, textarea:focus { box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16); }
 :focus-visible { outline: 2px solid #6366F1; outline-offset: 2px; }
 
 /* Keyframes */
-@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop { from { opacity: 0; transform: scale(0.94) translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes sheetIn { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
 @keyframes badgePop { 0% { transform: scale(0); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
-@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes shimmer { to { transform: translateX(100%); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes heartBeat { 0% { transform: scale(1); } 25% { transform: scale(0.8); } 55% { transform: scale(1.32); } 100% { transform: scale(1); } }
 @keyframes burst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-22px) scale(0.3); } }
@@ -139,18 +143,17 @@ input:focus, textarea:focus { box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16); }
 @keyframes markIn { from { opacity: 0; transform: rotate(-14deg) scale(0.6); } to { opacity: 1; transform: none; } }
 
 /* Page entrance: one orchestrated rise of the page's top-level blocks */
-main > * { animation: fadeUp var(--dur-slow) var(--ease-out) backwards; }
-main > *:nth-child(2) { animation-delay: 60ms; }
-main > *:nth-child(3) { animation-delay: 120ms; }
-main > *:nth-child(n + 4) { animation-delay: 170ms; }
+main > * { animation: fadeUp 320ms var(--ease-out) backwards; }
+main > *:nth-child(2) { animation-delay: 40ms; }
+main > *:nth-child(n + 3) { animation-delay: 80ms; }
 
 /* Lists: items rise in as data arrives, capped so long lists never feel slow */
 .space-y-4 > *, .space-y-3 > *, .space-y-2 > *, .space-y-1\.5 > * {
-  animation: fadeUp 420ms var(--ease-out) backwards;
+  animation: fadeUp 300ms var(--ease-out) backwards;
 }
-.space-y-4 > :nth-child(2), .space-y-3 > :nth-child(2), .space-y-2 > :nth-child(2), .space-y-1\.5 > :nth-child(2) { animation-delay: 50ms; }
-.space-y-4 > :nth-child(3), .space-y-3 > :nth-child(3), .space-y-2 > :nth-child(3), .space-y-1\.5 > :nth-child(3) { animation-delay: 100ms; }
-.space-y-4 > :nth-child(n + 4), .space-y-3 > :nth-child(n + 4), .space-y-2 > :nth-child(n + 4), .space-y-1\.5 > :nth-child(n + 4) { animation-delay: 140ms; }
+.space-y-4 > :nth-child(2), .space-y-3 > :nth-child(2), .space-y-2 > :nth-child(2), .space-y-1\.5 > :nth-child(2) { animation-delay: 30ms; }
+.space-y-4 > :nth-child(3), .space-y-3 > :nth-child(3), .space-y-2 > :nth-child(3), .space-y-1\.5 > :nth-child(3) { animation-delay: 60ms; }
+.space-y-4 > :nth-child(n + 4), .space-y-3 > :nth-child(n + 4), .space-y-2 > :nth-child(n + 4), .space-y-1\.5 > :nth-child(n + 4) { animation-delay: 80ms; }
 
 /* Page transitions between full page loads (supported browsers) */
 @view-transition { navigation: auto; }
@@ -166,11 +169,12 @@ main > *:nth-child(n + 4) { animation-delay: 170ms; }
 .modal-panel { animation: sheetIn 380ms var(--ease-spring) both; }
 
 /* Skeleton loading */
-.skeleton {
-  border-radius: 10px;
-  background: linear-gradient(100deg, var(--skeleton-base) 30%, var(--skeleton-shine) 50%, var(--skeleton-base) 70%) var(--skeleton-base);
-  background-size: 250% 100%;
-  animation: shimmer 1.6s var(--ease-in-out) infinite;
+.skeleton { position: relative; overflow: hidden; border-radius: 10px; background: var(--skeleton-base); }
+/* Shimmer moves with transform only, so it runs on the compositor instead of repainting */
+.skeleton::after {
+  content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 20%, var(--skeleton-shine) 50%, transparent 80%);
+  animation: shimmer 1.4s var(--ease-in-out) infinite;
 }
 .skeleton-card { animation: fadeIn var(--dur) ease-out both; }
 
@@ -240,15 +244,13 @@ main > *:nth-child(n + 4) { animation-delay: 170ms; }
     radial-gradient(700px 420px at 100% 10%, rgba(236, 72, 153, 0.16), transparent 58%),
     linear-gradient(145deg, #F5F4FF, #FFF8FC 55%, #F2FBFF);
 }
-.auth-orb { position: absolute; width: 18rem; height: 18rem; border-radius: 9999px; filter: blur(80px); opacity: 0.32; pointer-events: none; }
+.auth-orb { will-change: transform; position: absolute; width: 18rem; height: 18rem; border-radius: 9999px; filter: blur(80px); opacity: 0.32; pointer-events: none; }
 .auth-orb-one { top: 8%; left: -8rem; background: #818CF8; }
 .auth-orb-two { right: -9rem; bottom: 4%; background: #F472B6; }
 .auth-card {
   border: 1px solid rgba(255, 255, 255, 0.8);
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 24px 70px rgba(49, 46, 129, 0.14);
-  -webkit-backdrop-filter: blur(22px);
-  backdrop-filter: blur(22px);
 }
 .auth-notice { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid; border-radius: 14px; font-size: 13px; line-height: 1.5; }
 .auth-notice > span { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; flex: 0 0 19px; border-radius: 9999px; font-weight: 800; }
@@ -260,15 +262,15 @@ main > *:nth-child(n + 4) { animation-delay: 170ms; }
 /* Navbar */
 .glass-nav {
   background: var(--nav-bg);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 8px 28px rgba(20, 20, 43, 0.06);
 }
 .glass-nav-bottom {
   background: var(--nav-bg);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
   border-top: 1px solid var(--border);
 }
 .nav-brand svg { transition: transform 0.25s ease, filter 0.25s ease; }
@@ -366,5 +368,5 @@ main > *:nth-child(n + 4) { animation-delay: 170ms; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-  .skeleton { background: var(--skeleton-base); }
+  .skeleton::after { display: none; }
 }

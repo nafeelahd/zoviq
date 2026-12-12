@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Navbar from '@/components/Navbar'
@@ -373,7 +374,7 @@ export default function ProfilePage() {
             <div className="text-center py-12 rounded-2xl border" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
               <p className="text-3xl mb-2">✨</p>
               <p className="text-sm" style={{ color: 'var(--muted)' }}>No posts yet. Share something!</p>
-              <a href="/feed" className="text-xs font-medium mt-2 inline-block hover:underline" style={{ color: '#6366F1' }}>Go to feed →</a>
+              <Link href="/feed" className="text-xs font-medium mt-2 inline-block hover:underline" style={{ color: '#6366F1' }}>Go to feed →</Link>
             </div>
           ) : (
             <div className="space-y-3">

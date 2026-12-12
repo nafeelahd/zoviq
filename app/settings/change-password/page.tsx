@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Navbar from '@/components/Navbar'
@@ -92,7 +93,7 @@ export default function ChangePasswordPage() {
           </form>
         </div>
 
-        <a href="/profile" className="block text-center text-sm font-medium mt-5 hover:underline" style={{ color: '#6366F1' }}>← Back to Profile</a>
+        <Link href="/profile" className="block text-center text-sm font-medium mt-5 hover:underline" style={{ color: '#6366F1' }}>← Back to Profile</Link>
       </main>
     </div>
   )

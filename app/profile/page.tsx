@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Navbar from '@/components/Navbar'
+import { ProfileSkeleton } from '@/components/ui/Skeletons'
 import ShareModal from '@/components/ShareModal'
 import PostMedia from '@/components/PostMedia'
 
@@ -190,8 +191,9 @@ export default function ProfilePage() {
   }
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)' }}>
-      <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
+    <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
+      <Navbar activePage="profile" />
+      <ProfileSkeleton />
     </div>
   )
 

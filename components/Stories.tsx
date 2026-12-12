@@ -371,13 +371,11 @@ export default function Stories({ userId, email }: { userId: string; email: stri
             </span>
             <div className="flex items-center gap-1">
               <button type="button" onClick={openStoryCamera} disabled={uploading}
-                className="rounded-lg px-2 py-1 text-[11px] font-medium disabled:opacity-50"
-                style={{ background: '#EEF2FF', color: '#6366F1' }}>
+                className="composer-chip !px-2 !py-1 !text-[11px] disabled:opacity-50">
                 Camera
               </button>
               <button type="button" onClick={openStoryGallery} disabled={uploading}
-                className="rounded-lg px-2 py-1 text-[11px] font-medium disabled:opacity-50"
-                style={{ background: '#F3F4F6', color: '#4B5563' }}>
+                className="composer-chip pink !px-2 !py-1 !text-[11px] disabled:opacity-50">
                 Gallery
               </button>
             </div>

@@ -72,8 +72,8 @@ export default function ShareModal({ url, title, type, onClose }: ShareModalProp
   ]
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end justify-center p-4 sm:items-center" onClick={onClose}>
-      <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
+    <div className="modal-backdrop fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end justify-center p-4 sm:items-center" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={`Share ${type}`} className="modal-panel bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: '#F0EFF8' }}>
           <div>

@@ -36,7 +36,8 @@ const Icon = ({ d, className = 'w-[22px] h-[22px]' }: { d: string; className?: s
 const Badge = ({ count }: { count: number }) =>
   count > 0 ? (
     <span
-      className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center"
+      key={count > 9 ? '9+' : count}
+      className="nav-badge absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center"
       style={{ background: 'linear-gradient(135deg, #F43F5E, #EC4899)', boxShadow: '0 0 0 2px var(--surface-solid)' }}
     >
       {count > 9 ? '9+' : count}
@@ -55,6 +56,34 @@ export default function Navbar({ activePage }: NavbarProps) {
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
   const presenceIntervalRef = useRef<NodeJS.Timeout | null>(null)
   const settingsRef = useRef<HTMLDivElement>(null)
+  const desktopNavRef = useRef<HTMLDivElement>(null)
+  const indicatorRef = useRef<HTMLSpanElement>(null)
+
+  // Sliding active indicator: start where the previous page's tab was, then glide to this one.
+  useEffect(() => {
+    const nav = desktopNavRef.current
+    const indicator = indicatorRef.current
+    if (!nav || !indicator) return
+    const place = (key: string | undefined, instant: boolean) => {
+      const pill = key ? nav.querySelector<HTMLElement>(`[data-nav-key="${key}"]`) : null
+      if (!pill) { indicator.style.opacity = '0'; return false }
+      indicator.classList.toggle('instant', instant)
+      indicator.style.opacity = '1'
+      indicator.style.width = `${pill.offsetWidth}px`
+      indicator.style.transform = `translateX(${pill.offsetLeft}px)`
+      return true
+    }
+    let previous: string | null = null
+    try { previous = sessionStorage.getItem('zoviq-nav-prev') } catch {}
+    const startKey = previous && previous !== activePage ? previous : activePage
+    if (!place(startKey, true)) place(activePage, true)
+    nav.classList.add('has-indicator')
+    const frame = requestAnimationFrame(() => requestAnimationFrame(() => place(activePage, false)))
+    try { if (activePage) sessionStorage.setItem('zoviq-nav-prev', activePage) } catch {}
+    const onResize = () => place(activePage, true)
+    window.addEventListener('resize', onResize)
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', onResize) }
+  }, [activePage])
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -162,9 +191,11 @@ export default function Navbar({ activePage }: NavbarProps) {
           </a>
 
           {/* Desktop pill navigation */}
-          <div className="desktop-nav hidden md:flex items-center gap-1 p-1 rounded-2xl">
+          <div ref={desktopNavRef} className="desktop-nav hidden md:flex items-center gap-1 p-1 rounded-2xl">
+            <span ref={indicatorRef} className="nav-indicator" aria-hidden="true" style={{ opacity: 0 }} />
             {desktopItems.map(item => (
               <a key={item.key} href={item.href} title={item.label}
+                data-nav-key={item.key}
                 aria-label={item.label}
                 aria-current={activePage === item.key ? 'page' : undefined}
                 className={`nav-pill ${activePage === item.key ? 'active' : ''}`}>
@@ -248,13 +279,13 @@ export default function Navbar({ activePage }: NavbarProps) {
 
       {/* Delete account modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(10,10,25,0.6)', backdropFilter: 'blur(6px)' }}>
-          <div className="dropdown w-full max-w-sm rounded-3xl p-6" style={{ background: 'var(--surface-solid)', boxShadow: 'var(--shadow-hover)' }}>
+        <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(10,10,25,0.6)', backdropFilter: 'blur(6px)' }}>
+          <div role="alertdialog" aria-modal="true" aria-labelledby="delete-account-title" className="modal-panel w-full max-w-sm rounded-3xl p-6" style={{ background: 'var(--surface-solid)', boxShadow: 'var(--shadow-hover)' }}>
             <div className="text-center mb-4">
               <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(239,68,68,0.12)' }}>
                 <span className="text-2xl">⚠️</span>
               </div>
-              <h2 className="text-lg font-bold" style={{ color: 'var(--text)' }}>Delete your account?</h2>
+              <h2 id="delete-account-title" className="text-lg font-bold" style={{ color: 'var(--text)' }}>Delete your account?</h2>
               <p className="text-sm mt-1" style={{ color: 'var(--sub)' }}>
                 This permanently deletes your posts, messages and all your data. This cannot be undone.
               </p>
@@ -269,7 +300,7 @@ export default function Navbar({ activePage }: NavbarProps) {
                 style={{ color: 'var(--sub)', borderColor: 'var(--border)' }}>Cancel</button>
               <button onClick={deleteAccount} disabled={deleteConfirmText !== 'DELETE' || deleting}
                 className="flex-1 bg-red-500 text-white py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 hover:bg-red-600">
-                {deleting ? 'Deleting...' : 'Delete account'}
+                {deleting ? <><span className="spinner mr-2" aria-hidden="true" />Deleting</> : 'Delete account'}
               </button>
             </div>
           </div>

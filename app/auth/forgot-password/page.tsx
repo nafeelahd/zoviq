@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import AuthShell from '@/components/auth/AuthShell'
 import AuthNotice from '@/components/auth/AuthNotice'
+import { authCallbackUrl, authRedirectOrigin, friendlyAuthError } from '@/lib/authRedirect'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -12,14 +13,24 @@ export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
 
+  useEffect(() => {
+    // The email callback sends people back here when a reset link has expired.
+    const linkError = new URLSearchParams(window.location.search).get('error')
+    if (linkError) setError(linkError)
+  }, [])
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true); setError('')
     const supabase = createClient()
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/reset-password`,
+    const origin = authRedirectOrigin(window.location.origin, process.env.NEXT_PUBLIC_SITE_URL)
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: authCallbackUrl(origin, '/auth/reset-password'),
     })
-    if (error) { setError(error.message); setLoading(false); return }
+    if (error) {
+      console.error('Could not send reset email:', error)
+      setError(friendlyAuthError(error.message)); setLoading(false); return
+    }
     setSent(true); setLoading(false)
   }
 
@@ -30,7 +41,7 @@ export default function ForgotPasswordPage() {
           <span className="text-3xl">📧</span>
         </div>
         <h2 className="text-xl font-bold text-gray-900 mb-2">Check your email!</h2>
-        <p className="text-gray-500 text-sm mb-6">We sent a password reset link to <strong>{email}</strong>. Click the link to reset your password.</p>
+        <p className="text-gray-500 text-sm mb-6">We sent a password reset link to <strong>{email}</strong>. Click the link to reset your password. If it doesn&apos;t arrive in a few minutes, check your spam folder.</p>
         <Link href="/auth/login" className="text-sm font-semibold hover:underline" style={{ color: '#6366F1' }}>Back to sign in</Link>
       </div>
     </AuthShell>

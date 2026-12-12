@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/lib/useTheme'
 import PushNotifications from '@/components/PushNotifications'
@@ -176,7 +177,7 @@ export default function Navbar({ activePage }: NavbarProps) {
       {/* Top bar */}
       <nav aria-label="Main navigation" className="glass-nav sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
-          <a href="/feed" className="nav-brand flex items-center gap-2.5 flex-shrink-0" aria-label="Zoviq home">
+          <Link href="/feed" className="nav-brand flex items-center gap-2.5 flex-shrink-0" aria-label="Zoviq home">
             <svg width="34" height="34" viewBox="0 0 100 100" fill="none">
               <defs>
                 <linearGradient id="navGrad" x1="0" y1="0" x2="1" y2="1">
@@ -188,40 +189,40 @@ export default function Navbar({ activePage }: NavbarProps) {
               <polygon points="22,20 78,20 78,38 44,62 78,62 78,80 22,80 22,62 56,38 22,38" fill="white" />
             </svg>
             <span className="font-extrabold text-xl tracking-tight grad-text">Zoviq</span>
-          </a>
+          </Link>
 
           {/* Desktop pill navigation */}
           <div ref={desktopNavRef} className="desktop-nav hidden md:flex items-center gap-1 p-1 rounded-2xl">
             <span ref={indicatorRef} className="nav-indicator" aria-hidden="true" style={{ opacity: 0 }} />
             {desktopItems.map(item => (
-              <a key={item.key} href={item.href} title={item.label}
+              <Link key={item.key} href={item.href} title={item.label}
                 data-nav-key={item.key}
                 aria-label={item.label}
                 aria-current={activePage === item.key ? 'page' : undefined}
                 className={`nav-pill ${activePage === item.key ? 'active' : ''}`}>
                 <Icon d={item.icon} />
                 <Badge count={item.badge || 0} />
-              </a>
+              </Link>
             ))}
           </div>
 
           <div className="flex items-center gap-1">
             {/* Mobile quick actions */}
             <div className="flex md:hidden items-center gap-1">
-              <a href="/search" className="icon-btn" title="Search" aria-label="Search"><Icon d={ICONS.search} /></a>
-              <a href="/notifications" className="icon-btn" title="Notifications" aria-label="Notifications">
+              <Link href="/search" className="icon-btn" title="Search" aria-label="Search"><Icon d={ICONS.search} /></Link>
+              <Link href="/notifications" className="icon-btn" title="Notifications" aria-label="Notifications">
                 <Icon d={ICONS.bell} />
                 <Badge count={unreadNotifs} />
-              </a>
+              </Link>
             </div>
 
             {/* Desktop profile */}
             <div className="hidden md:block">
-              <a href="/profile" className="icon-btn" title="Profile" aria-label="Profile"
+              <Link href="/profile" className="icon-btn" title="Profile" aria-label="Profile"
                 aria-current={activePage === 'profile' ? 'page' : undefined}
                 style={activePage === 'profile' ? { color: '#6366F1', background: 'var(--hover-bg)' } : {}}>
                 <Icon d={ICONS.user} />
-              </a>
+              </Link>
             </div>
 
             {/* Settings */}
@@ -240,10 +241,10 @@ export default function Navbar({ activePage }: NavbarProps) {
                     {darkMode ? 'Light mode' : 'Dark mode'}
                   </button>
                   <PushNotifications />
-                  <a href="/settings/change-password" className="menu-item" onClick={() => setShowSettings(false)}>
+                  <Link href="/settings/change-password" className="menu-item" onClick={() => setShowSettings(false)}>
                     <Icon d={ICONS.lock} className="w-5 h-5" />
                     Change password
-                  </a>
+                  </Link>
                   <div className="h-px mx-3" style={{ background: 'var(--border)' }} />
                   <button className="menu-item" onClick={signOut}>
                     <Icon d={ICONS.logout} className="w-5 h-5" />
@@ -264,7 +265,7 @@ export default function Navbar({ activePage }: NavbarProps) {
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 glass-nav-bottom" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div className="flex items-center justify-around h-16 px-2">
           {mobileTabs.map(item => (
-            <a key={item.key} href={item.href}
+            <Link key={item.key} href={item.href}
               aria-current={activePage === item.key ? 'page' : undefined}
               className={`tab-item ${activePage === item.key ? 'active' : ''}`}>
               <span className="relative">
@@ -272,7 +273,7 @@ export default function Navbar({ activePage }: NavbarProps) {
                 <Badge count={item.badge || 0} />
               </span>
               {item.label}
-            </a>
+            </Link>
           ))}
         </div>
       </div>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
+import { ProfileSkeleton } from '@/components/ui/Skeletons'
 import PostMedia from '@/components/PostMedia'
 import ShareModal from '@/components/ShareModal'
 import { createClient } from '@/lib/supabase/client'
@@ -178,7 +179,7 @@ export default function PublicProfilePage() {
   const canSeePosts = Boolean(profile && (!profile.is_private || isFollowing || isOwner))
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)' }}><div className="w-9 h-9 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" /></div>
+    return <div className="min-h-screen" style={{ background: 'var(--bg)' }}><Navbar activePage="profile" /><ProfileSkeleton /></div>
   }
 
   return (

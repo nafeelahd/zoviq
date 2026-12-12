@@ -123,7 +123,7 @@ export default function SignupPage() {
           <button type="submit" disabled={loading || !verificationCode.trim()}
             className="w-full text-white font-semibold py-3.5 rounded-xl text-sm transition disabled:opacity-50 shadow-md"
             style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)' }}>
-            {loading ? 'Verifying...' : 'Verify email →'}
+            {loading ? <><span className="spinner mr-2" aria-hidden="true" />Verifying</> : 'Verify email'}
           </button>
         </form>
         <button type="button" onClick={resendCode} disabled={resending}
@@ -141,13 +141,13 @@ export default function SignupPage() {
     <AuthShell>
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg" style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)' }}>
+          <div className="auth-mark w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg" style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)' }}>
             <svg width="32" height="32" viewBox="0 0 100 100" fill="none">
               <polygon points="22,20 78,20 78,38 44,62 78,62 78,80 22,80 22,62 56,38 22,38" fill="white"/>
             </svg>
           </div>
-          <h1 className="text-3xl font-bold mb-1" style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Zoviq</h1>
-          <p className="text-sm" style={{ color: '#6B7280' }}>Join the community today 🚀</p>
+          <h1 className="auth-title text-4xl font-extrabold mb-1" style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Zoviq</h1>
+          <p className="auth-sub text-sm" style={{ color: '#6B7280' }}>Join the community today</p>
         </div>
 
         <div className="auth-card rounded-3xl p-8">
@@ -179,7 +179,7 @@ export default function SignupPage() {
             <button type="submit" disabled={loading}
               className="w-full text-white font-semibold py-3.5 rounded-xl text-sm transition disabled:opacity-50 shadow-md hover:shadow-lg"
               style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)' }}>
-              {loading ? 'Creating account...' : 'Create account →'}
+              {loading ? <><span className="spinner mr-2" aria-hidden="true" />Creating account</> : 'Create account'}
             </button>
           </form>
 
@@ -191,7 +191,7 @@ export default function SignupPage() {
           </div>
         </div>
 
-        <p className="text-center text-xs mt-6" style={{ color: '#9CA3AF' }}>Your world. Your moment. 🌟</p>
+        <p className="text-center text-xs mt-6" style={{ color: '#9CA3AF' }}>Your world. Your moment.</p>
       </div>
     </AuthShell>
   )

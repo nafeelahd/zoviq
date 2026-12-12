@@ -46,7 +46,7 @@ export default function ResetPasswordPage() {
         <button onClick={() => window.location.href = '/auth/login'}
           className="w-full text-white font-semibold py-3 rounded-xl text-sm"
           style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)' }}>
-          Sign in now →
+          Sign in now
         </button>
       </div>
     </AuthShell>
@@ -56,13 +56,13 @@ export default function ResetPasswordPage() {
     <AuthShell>
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg" style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)' }}>
+          <div className="auth-mark w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg" style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)' }}>
             <svg width="32" height="32" viewBox="0 0 100 100" fill="none">
               <polygon points="22,20 78,20 78,38 44,62 78,62 78,80 22,80 22,62 56,38 22,38" fill="white"/>
             </svg>
           </div>
-          <h1 className="text-3xl font-bold mb-1" style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Zoviq</h1>
-          <p className="text-sm" style={{ color: '#6B7280' }}>Set a new password</p>
+          <h1 className="auth-title text-4xl font-extrabold mb-1" style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Zoviq</h1>
+          <p className="auth-sub text-sm" style={{ color: '#6B7280' }}>Set a new password</p>
         </div>
 
         <div className="auth-card rounded-3xl p-8">
@@ -110,7 +110,7 @@ export default function ResetPasswordPage() {
             <button type="submit" disabled={loading}
               className="w-full text-white font-semibold py-3.5 rounded-xl text-sm transition disabled:opacity-50 shadow-md"
               style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)' }}>
-              {loading ? 'Updating...' : 'Update password →'}
+              {loading ? <><span className="spinner mr-2" aria-hidden="true" />Updating</> : 'Update password'}
             </button>
           </form>
         </div>

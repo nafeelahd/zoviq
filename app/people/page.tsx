@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { RowSkeleton } from '@/components/ui/Skeletons'
 import Navbar from '@/components/Navbar'
 import { insertNotification } from '@/lib/notifications'
 import Link from 'next/link'
@@ -111,7 +112,7 @@ export default function PeoplePage() {
         </div>
 
         {loading ? (
-          <div className="text-center py-16"><div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin mx-auto" /></div>
+          <RowSkeleton count={6} label="Loading people" />
         ) : (
           <div className="space-y-5">
             {following.length > 0 && (

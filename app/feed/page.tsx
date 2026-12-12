@@ -10,6 +10,23 @@ import ShareModal from '@/components/ShareModal'
 import CameraCapture from '@/components/CameraCapture'
 import PostMedia from '@/components/PostMedia'
 import { insertNotification } from '@/lib/notifications'
+import LikeButton from '@/components/ui/LikeButton'
+import { PostSkeleton } from '@/components/ui/Skeletons'
+
+const ActionIcon = ({ d, filled = false }: { d: string; filled?: boolean }) => (
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.9} aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" d={d} />
+  </svg>
+)
+
+const ICON = {
+  comment: 'M21 12c0 4.4-4 8-9 8-1.5 0-3-.3-4.2-.9L3 20l1.4-3.7C3.5 15 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z',
+  save: 'M6 4h12a1 1 0 011 1v15.5l-7-4.5-7 4.5V5a1 1 0 011-1z',
+  share: 'M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13',
+  camera: 'M3 8.5A1.5 1.5 0 014.5 7h2.3l1.4-2h7.6l1.4 2h2.3A1.5 1.5 0 0121 8.5v9a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 17.5v-9zM12 16a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z',
+  photo: 'M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm0 11l5-5 4 4 2.5-2.5L21 18M15.5 9.5h.01',
+  video: 'M4 6h11a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1zm12 4.5l5-3v9l-5-3',
+}
 
 type Comment = { id: string; content: string; created_at: string; user_id: string; username?: string; avatar_url?: string | null }
 type Post = {
@@ -244,21 +261,18 @@ export default function FeedPage() {
           <div className="flex items-center justify-between pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
             <div className="flex items-center gap-1">
               <button onClick={() => setShowCamera(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium hover:opacity-80 transition"
-                style={{ background: '#EEF2FF', color: '#6366F1' }}>📷 Open camera</button>
+                className="composer-chip" aria-label="Open camera"><ActionIcon d={ICON.camera} /><span>Camera</span></button>
               <button onClick={() => { if (fileRef.current) { fileRef.current.accept = 'image/*'; fileRef.current.capture = 'environment'; fileRef.current.click() } }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium hover:opacity-80 transition"
-                style={{ background: '#EEF2FF', color: '#6366F1' }}>🖼️ Photo</button>
+                className="composer-chip" aria-label="Add photo"><ActionIcon d={ICON.photo} /><span>Photo</span></button>
               <button onClick={() => { if (fileRef.current) { fileRef.current.accept = 'video/*'; fileRef.current.capture = 'environment'; fileRef.current.click() } }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium hover:opacity-80 transition"
-                style={{ background: '#FDF2F8', color: '#EC4899' }}>🎬 Video</button>
+                className="composer-chip pink" aria-label="Add video"><ActionIcon d={ICON.video} /><span>Video</span></button>
               <input ref={fileRef} type="file" accept="image/*,video/*" onChange={handleMediaChange} className="hidden" />
-              <span className="text-xs ml-1" style={{ color: 'var(--muted)' }}>{content.length}/500</span>
+              <span className="text-xs ml-1 tabular-nums" style={{ color: content.length > 450 ? '#EC4899' : 'var(--muted)' }}>{content.length}/500</span>
             </div>
             <button onClick={createPost} disabled={posting || (!content.trim() && !mediaFile)}
               className="px-5 py-2 rounded-xl text-sm font-semibold text-white transition disabled:opacity-40 shadow-sm"
               style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)' }}>
-              {posting ? 'Posting...' : 'Post'}
+              {posting ? <><span className="spinner mr-2" aria-hidden="true" />Posting</> : 'Post'}
             </button>
           </div>
           {error && <p className="text-red-500 text-xs mt-2">{error}</p>}
@@ -266,10 +280,7 @@ export default function FeedPage() {
 
         {/* Feed */}
         {loading ? (
-          <div className="text-center py-16">
-            <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-sm" style={{ color: 'var(--muted)' }}>Loading feed...</p>
-          </div>
+          <PostSkeleton count={3} />
         ) : posts.length === 0 ? (
           <div className="text-center py-16 rounded-2xl border" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
             <p className="text-4xl mb-3">✨</p>
@@ -300,7 +311,7 @@ export default function FeedPage() {
                     </div>
                     <div className="flex items-center gap-1">
                       <button onClick={() => setShareTarget({ url: `/feed`, title: `Check out this post on Zoviq!`, type: 'post' })}
-                        className="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-gray-100 transition text-lg" title="Share">📤</button>
+                        className="icon-btn !w-8 !h-8" title="Share" aria-label="Share post"><ActionIcon d={ICON.share} /></button>
                       {post.user_id === userId && (
                         <button onClick={() => deletePost(post.id)}
                           className="text-xs px-2 py-1 rounded-lg hover:bg-red-50 hover:text-red-400 transition"
@@ -318,30 +329,29 @@ export default function FeedPage() {
 
                   {/* Actions */}
                   <div className="flex items-center gap-1 px-3 py-2 mt-1">
-                    <button onClick={() => toggleLike(post.id, !!liked, post.user_id)}
-                      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition ${liked ? 'text-red-500' : 'hover:bg-gray-50'}`}
-                      style={!liked ? { color: 'var(--muted)' } : {}}>
-                      {liked ? '❤️' : '🤍'} {likeCount > 0 ? likeCount : 'Like'}
-                    </button>
+                    <LikeButton liked={!!liked} count={likeCount} onToggle={() => toggleLike(post.id, !!liked, post.user_id)} />
                     <button onClick={() => setOpenComments(showComments ? null : post.id)}
-                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition hover:bg-gray-50"
-                      style={{ color: showComments ? '#6366F1' : '#9CA3AF' }}>
-                      💬 {commentCount > 0 ? commentCount : 'Comment'}
+                      aria-expanded={showComments}
+                      className={`action-btn ${showComments ? 'on' : ''}`}>
+                      <ActionIcon d={ICON.comment} />
+                      {commentCount > 0 ? commentCount : 'Comment'}
                     </button>
                     <button onClick={() => toggleSavePost(post.id)}
-                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition hover:bg-gray-50"
-                      style={{ color: savedPosts.includes(post.id) ? '#6366F1' : 'var(--muted)' }}>
-                      {savedPosts.includes(post.id) ? '🔖 Saved' : '📑 Save'}
+                      aria-pressed={savedPosts.includes(post.id)}
+                      className={`action-btn ${savedPosts.includes(post.id) ? 'on saved' : ''}`}>
+                      <ActionIcon d={ICON.save} filled={savedPosts.includes(post.id)} />
+                      {savedPosts.includes(post.id) ? 'Saved' : 'Save'}
                     </button>
                     <button onClick={() => setShareTarget({ url: `/feed`, title: `Check out this post on Zoviq!`, type: 'post' })}
-                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition hover:bg-gray-50 ml-auto"
-                      style={{ color: 'var(--muted)' }}>
-                      📤 Share
+                      className="action-btn ml-auto">
+                      <ActionIcon d={ICON.share} />
+                      Share
                     </button>
                   </div>
 
                   {/* Comments */}
                   {showComments && (
+                    <div className="expand"><div>
                     <div className="px-4 pb-4 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
                       {post.comments?.length > 0 && (
                         <div className="space-y-2 mb-3">
@@ -372,6 +382,7 @@ export default function FeedPage() {
                           style={{ background: 'linear-gradient(135deg, #6366F1, #EC4899)' }}>Send</button>
                       </div>
                     </div>
+                    </div></div>
                   )}
                 </div>
               )

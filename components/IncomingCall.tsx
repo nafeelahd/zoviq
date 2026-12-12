@@ -9,8 +9,8 @@ interface IncomingCallProps {
 
 export default function IncomingCall({ callerName, callType, onAccept, onDecline }: IncomingCallProps) {
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-80 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl w-full max-w-sm p-8 text-center shadow-2xl">
+    <div className="modal-backdrop fixed inset-0 bg-black bg-opacity-80 z-50 flex items-center justify-center p-4">
+      <div role="dialog" aria-modal="true" aria-label={`Incoming call from ${callerName}`} className="modal-panel bg-white rounded-3xl w-full max-w-sm p-8 text-center shadow-2xl">
         {/* Pulsing avatar */}
         <div className="relative w-24 h-24 mx-auto mb-5">
           <div className="absolute inset-0 rounded-full animate-ping opacity-20"

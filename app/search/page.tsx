@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { RowSkeleton } from '@/components/ui/Skeletons'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 import PostMedia from '@/components/PostMedia'
@@ -95,7 +96,7 @@ export default function SearchPage() {
         )}
 
         {loading && (
-          <div className="text-center py-12"><div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin mx-auto" /></div>
+          <RowSkeleton count={4} label="Searching" />
         )}
 
         {!query && !loading && (

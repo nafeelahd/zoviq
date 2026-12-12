@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { RowSkeleton } from '@/components/ui/Skeletons'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 
@@ -68,7 +69,7 @@ export default function NotificationsPage() {
         <h1 className="text-xl font-bold mb-4" style={{ color: 'var(--text)' }}>Notifications</h1>
 
         {loading ? (
-          <div className="text-center py-16"><div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin mx-auto" /></div>
+          <RowSkeleton count={6} label="Loading notifications" />
         ) : notifications.length === 0 ? (
           <div className="text-center py-16 rounded-2xl border" style={{ background: 'var(--card)', borderColor: 'var(--border)' }}>
             <p className="text-4xl mb-3">🔔</p>
